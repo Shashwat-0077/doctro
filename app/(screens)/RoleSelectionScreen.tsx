@@ -1,17 +1,42 @@
 import { COLORS } from '@/constants/colors';
 import { useRouter } from 'expo-router';
 import { User, UserRound } from 'lucide-react-native';
-import React from 'react';
-import { StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import React, { useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { createUser } from '@/services/callService';
+import { useDispatch } from 'react-redux';
+import { setCurrentUser } from '@/store/slices/userSlice';
 
 export default function RoleSelectionScreen() {
     const router = useRouter();
+    const dispatch = useDispatch();
+    const [loading, setLoading] = useState(false);
 
-    const handleRoleSelection = (role: 'patient' | 'doctor') => {
-        router.push({
-            pathname: '/(screens)/VideoCallScreen',
-            params: { role }
-        });
+    const handleRoleSelection = async (role: 'patient' | 'doctor') => {
+        setLoading(true);
+        
+        // Create user in Supabase
+        const userName = role === 'doctor' ? `Dr_${Date.now()}` : `Patient_${Date.now()}`;
+        const user = await createUser(userName, role);
+        
+        if (user) {
+            // Save user to Redux
+            dispatch(setCurrentUser(user));
+            
+            // Navigate to video call
+            router.push({
+                pathname: '/(screens)/VideoCallScreen',
+                params: { 
+                    role,
+                    userId: user.id,
+                    userName: user.name,
+                }
+            });
+        } else {
+            alert('Failed to create user. Please try again.');
+        }
+        
+        setLoading(false);
     };
 
     return (
@@ -26,27 +51,41 @@ export default function RoleSelectionScreen() {
                     <TouchableOpacity
                         style={[styles.roleButton, styles.patientButton]}
                         onPress={() => handleRoleSelection('patient')}
+                        disabled={loading}
                     >
-                        <View style={styles.iconContainer}>
-                            <User size={48} color={COLORS.white} strokeWidth={2} />
-                        </View>
-                        <Text style={styles.roleButtonText}>Join as Patient</Text>
-                        <Text style={styles.roleDescription}>
-                            Request consultation and connect with doctor
-                        </Text>
+                        {loading ? (
+                            <ActivityIndicator size="large" color={COLORS.white} />
+                        ) : (
+                            <>
+                                <View style={styles.iconContainer}>
+                                    <User size={48} color={COLORS.white} strokeWidth={2} />
+                                </View>
+                                <Text style={styles.roleButtonText}>Join as Patient</Text>
+                                <Text style={styles.roleDescription}>
+                                    Request consultation and connect with doctor
+                                </Text>
+                            </>
+                        )}
                     </TouchableOpacity>
 
                     <TouchableOpacity
                         style={[styles.roleButton, styles.doctorButton]}
                         onPress={() => handleRoleSelection('doctor')}
+                        disabled={loading}
                     >
-                        <View style={styles.iconContainer}>
-                            <UserRound size={48} color={COLORS.white} strokeWidth={2} />
-                        </View>
-                        <Text style={styles.roleButtonText}>Join as Doctor</Text>
-                        <Text style={styles.roleDescription}>
-                            Provide consultation to patient
-                        </Text>
+                        {loading ? (
+                            <ActivityIndicator size="large" color={COLORS.white} />
+                        ) : (
+                            <>
+                                <View style={styles.iconContainer}>
+                                    <UserRound size={48} color={COLORS.white} strokeWidth={2} />
+                                </View>
+                                <Text style={styles.roleButtonText}>Join as Doctor</Text>
+                                <Text style={styles.roleDescription}>
+                                    Provide consultation to patient
+                                </Text>
+                            </>
+                        )}
                     </TouchableOpacity>
                 </View>
 
