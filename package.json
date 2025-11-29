@@ -4,13 +4,15 @@
   "main": "expo-router/entry",
   "scripts": {
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web"
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.0",
+    "@zegocloud/zego-uikit-prebuilt-call-rn": "^6.6.2",
     "expo": "~54.0.25",
+    "expo-camera": "~17.0.9",
     "expo-constants": "~18.0.10",
     "expo-linking": "~8.0.9",
     "expo-router": "~6.0.15",
